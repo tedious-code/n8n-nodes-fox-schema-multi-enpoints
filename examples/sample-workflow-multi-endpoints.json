@@ -1,0 +1,90 @@
+{
+  "name": "Fox Schema Multi Endpoints - Chained API Pipeline",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ep-trigger",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { userId: 1, requestedBy: 'ops-dashboard' } }\n];"
+      },
+      "id": "ep-input",
+      "name": "Input User ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "execute",
+        "mode": "pipeline",
+        "responseMode": "mergeAllToObject",
+        "timeoutMs": 5000,
+        "endpoints": {
+          "endpointValues": [
+            {
+              "alias": "user",
+              "method": "GET",
+              "url": "https://jsonplaceholder.typicode.com/users/{{ $json.userId }}",
+              "timeoutMs": 5000
+            },
+            {
+              "alias": "posts",
+              "method": "GET",
+              "url": "https://jsonplaceholder.typicode.com/posts?userId={{ $pipeline.user.data.id }}&_limit=2",
+              "timeoutMs": 5000
+            }
+          ]
+        },
+        "globalSettings": {}
+      },
+      "id": "ep-node",
+      "name": "Fox Schema Multi Endpoint",
+      "type": "n8n-nodes-fox-schema-multi-enpoints.foxSchemaMultiEndpoints",
+      "typeVersion": 1,
+      "position": [
+        520,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Input User ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input User ID": {
+      "main": [
+        [
+          {
+            "node": "Fox Schema Multi Endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
